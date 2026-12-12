@@ -92,6 +92,8 @@ describe("keenable_search", () => {
   it("offers objective on keenable_search only, not on keenable_fetch or web_search", () => {
     const schemaOf = (t: { spec: { parameters: unknown } }) => JSON.stringify(t.spec.parameters);
     expect(schemaOf(tool("keenable_search", {}))).toContain('"objective"');
+    const searchSchema = JSON.parse(schemaOf(tool("keenable_search", {}))) as { required?: string[] };
+    expect(searchSchema.required ?? []).not.toContain("objective");
     expect(schemaOf(tool("keenable_fetch", {}))).not.toContain("objective");
     const web = coreTools({}).find((t) => t.spec.name === "web_search")!;
     expect(schemaOf(web)).not.toContain("objective");
