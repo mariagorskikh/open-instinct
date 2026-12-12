@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { coreTools } from "@open-instinct/core";
 import { keenableTools } from "../src/index.js";
 
 const ctx = {
@@ -69,6 +70,34 @@ describe("keenable_search", () => {
     expect(text(result)).toContain(`${"x".repeat(999)}…`);
     expect(text(result)).not.toContain("x".repeat(1_000));
     expect(text(result)).not.toContain("secret-key");
+  });
+
+  it("sends a trimmed, capped objective only when the model gave a non-blank one", async () => {
+    const fetchImpl = vi.fn(async () => json({ results: [] }));
+    const search = tool("keenable_search", { fetchImpl });
+    const bodyOf = (n: number) => JSON.parse((fetchImpl.mock.calls[n]! as unknown as [string, RequestInit])[1].body as string);
+
+    await search.spec.execute({ query: "q" }, ctx);
+    await search.spec.execute({ query: "q", objective: "   " }, ctx);
+    await search.spec.execute({ query: "q", objective: "  Comparing hosting costs for a small team.  " }, ctx);
+    await search.spec.execute({ query: "q", objective: "z".repeat(1_500) }, ctx);
+
+    expect(bodyOf(0)).toEqual({ query: "q", max_results: 8 });
+    expect(fetchImpl.mock.calls[0]![1].body).toBe('{"query":"q","max_results":8}');
+    expect(fetchImpl.mock.calls[1]![1].body).toBe(fetchImpl.mock.calls[0]![1].body);
+    expect(bodyOf(2)).toEqual({ query: "q", max_results: 8, objective: "Comparing hosting costs for a small team." });
+    expect(bodyOf(3).objective).toBe("z".repeat(1_000));
+  });
+
+  it("offers objective on keenable_search only, not on keenable_fetch or web_search", () => {
+    const schemaOf = (t: { spec: { parameters: unknown } }) => JSON.stringify(t.spec.parameters);
+    expect(schemaOf(tool("keenable_search", {}))).toContain('"objective"');
+    const searchSchema = JSON.parse(schemaOf(tool("keenable_search", {}))) as { required?: string[] };
+    expect(searchSchema.required ?? []).not.toContain("objective");
+    expect(schemaOf(tool("keenable_fetch", {}))).not.toContain("objective");
+    const web = coreTools({}).find((t) => t.spec.name === "web_search")!;
+    expect(schemaOf(web)).not.toContain("objective");
+    expect(JSON.parse(schemaOf(web))).toEqual({ type: "object", properties: { query: { type: "string" } }, required: ["query"] });
   });
 
   it("refuses a published_after that is not YYYY-MM-DD without calling Keenable", async () => {

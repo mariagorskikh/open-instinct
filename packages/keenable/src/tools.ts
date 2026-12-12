@@ -9,6 +9,8 @@ const SEARCH_RESULTS = 8;
 /** Keenable snippets are raw page text of a few thousand characters; eight of them would crowd the context. */
 const SNIPPET_CAP = 1_000;
 const PAGE_TEXT_CAP = 20_000;
+/** Longest objective Keenable accepts; longer text is cut. */
+const OBJECTIVE_CAP = 1_000;
 
 export interface KeenableToolDeps {
   /** Optional. Without it the tools call the keyless endpoints; a key only lifts the rate limits. */
@@ -45,15 +47,23 @@ function keenableSearchTool({ apiKey, baseUrl = DEFAULT_BASE_URL, fetchImpl = fe
       query: Type.String(),
       site: Type.Optional(Type.String({ description: "One domain to search within, for example example.com." })),
       published_after: Type.Optional(Type.String({ description: "Only pages published after this date, YYYY-MM-DD." })),
+      objective: Type.Optional(
+        Type.String({
+          description:
+            "Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field labels and no line breaks, that cover: the facts, figures, dates or names a useful page would state (only ones you actually know; never guess); task context the query does not state (who, where, when, eligibility, date window); which kinds of sources count or must be excluded; what is already established from earlier steps; and what is still unknown. Do not paste the conversation. At most 1,000 characters.",
+        }),
+      ),
     }),
     meta: { capabilities: ["web.read"], group: "web", describe: (args) => `search ${argText(args, "query")}` },
-    execute: async ({ query, site, published_after }, _ctx, signal) => {
+    execute: async ({ query, site, published_after, objective }, _ctx, signal) => {
       if (published_after && !isCalendarDate(published_after)) return failedResult("published_after must be a real date in the form YYYY-MM-DD.");
+      const goal = objectiveText(objective);
       const body = {
         query,
         max_results: SEARCH_RESULTS,
         ...(site ? { site } : {}),
         ...(published_after ? { published_after } : {}),
+        ...(goal ? { objective: goal } : {}),
       };
       let response: Response;
       try {
@@ -165,6 +175,13 @@ function isCalendarDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/** The model's own goal for the search, trimmed and cut to the API limit; undefined when blank or not text. */
+function objectiveText(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  return text ? text.slice(0, OBJECTIVE_CAP).trim() || undefined : undefined;
 }
 
 function hostOf(url: string): string {

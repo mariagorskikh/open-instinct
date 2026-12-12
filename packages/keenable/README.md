@@ -1,7 +1,8 @@
 # Keenable
 
 `@open-instinct/keenable` adds two optional tools that use the Keenable search
-API: `keenable_search` returns the top web results with page text, and
+API: `keenable_search` returns the top web results with page text (it takes an optional
+`objective`, the model's own sentence or two on what it is trying to achieve), and
 `keenable_fetch` returns a public page as markdown.
 
 It works without an account. Turn it on before starting the agent:
