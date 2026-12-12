@@ -39,8 +39,8 @@ Keenable's rerankers use; left out when blank, never filled in from the owner's 
 
 The objective is text the model writes about the task, so it can restate context from
 earlier in the conversation. Like the search query, it leaves the agent and goes to
-Keenable. If a deployment handles data that must not reach a search provider, leave
-`KEENABLE_SEARCH` off.
+Keenable. If a deployment handles data that must not reach a search provider, leave the
+Keenable tools off (no `KEENABLE_SEARCH=1` and no key).
 
 Both tools carry the existing `web.read` capability. `keenable_fetch` refuses
 private, loopback and metadata targets, like `web_fetch`. Results are wrapped as
