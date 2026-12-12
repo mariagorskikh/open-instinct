@@ -32,7 +32,9 @@ When the tools are present, the research skill says `keenable_search` and
 `KEENABLE_SEARCH=1` or a key, the tools are absent and the existing
 `web_search` and `web_fetch` flow is unchanged.
 
-Keenable receives the search query or the page URL, and the header
+Keenable receives the search query or the page URL, plus the optional `objective` when the
+model writes one for `keenable_search` (a sentence or two on what it is trying to achieve, which
+Keenable's rerankers use; left out when blank, never filled in from the owner's message), and the header
 `X-Keenable-Title: Open Instinct`. The key is sent only when it is set.
 
 Both tools carry the existing `web.read` capability. `keenable_fetch` refuses
