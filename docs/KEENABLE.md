@@ -37,6 +37,11 @@ model writes one for `keenable_search` (a sentence or two on what it is trying t
 Keenable's rerankers use; left out when blank, never filled in from the owner's message), and the header
 `X-Keenable-Title: Open Instinct`. The key is sent only when it is set.
 
+The objective is text the model writes about the task, so it can restate context from
+earlier in the conversation. Like the search query, it leaves the agent and goes to
+Keenable. If a deployment handles data that must not reach a search provider, leave
+`KEENABLE_SEARCH` off.
+
 Both tools carry the existing `web.read` capability. `keenable_fetch` refuses
 private, loopback and metadata targets, like `web_fetch`. Results are wrapped as
 untrusted web data before the model sees them.
