@@ -129,6 +129,7 @@ the screen at checkout instead of paying.
 | `INKBOX_VOICE` | The Voice AI voice `phone_call` speaks with (a voice id from the Inkbox console's voice list). Unset: the organization's default voice ([INKBOX.md](INKBOX.md#phone-calls)) | Inkbox console |
 | `INKBOX_CALL_ORIGINATION` | Which line `phone_call` dials from: `dedicated_number`, `shared_imessage_number` or `dedicated_imessage_number`. Unset: the identity's iMessage line | you choose it |
 | `ATOMIC_MAIL_API_KEY` | A second inbox the agent can read and send from, through Atomic Mail's hosted MCP. Needs a key from an active inbox ([ATOMICMAIL.md](ATOMICMAIL.md)) | [dashboard.atomicmail.ai](https://dashboard.atomicmail.ai) |
+| `WHATSAPP_PHONE`, or `WHATSAPP_ENABLED=1` | 1:1 WhatsApp chat on the agent's own linked account ([`packages/whatsapp`](../packages/whatsapp/README.md)). `WHATSAPP_PHONE` (E.164) turns the channel on and prints a first-start pairing code; `WHATSAPP_ENABLED=1` turns it on without the number once credentials live in `<data>/secrets/whatsapp` | a spare SIM or eSIM in WhatsApp Business |
 | `INSTINCT_CHAT_TOKEN` | A bearer token on the owner's HTTP surface; set it whenever the port is reachable beyond your machine | you choose it |
 | `GATEWAY_SIGNUP_SECRET` | The invite code the gateway's signup form requires | you choose it |
 
@@ -152,7 +153,7 @@ rewrite:
 | Want to replace | Implement | Example |
 |---|---|---|
 | The model | nothing; pick any Pi provider with `INSTINCT_MODEL` | `openai/gpt-5`, `google/gemini-3-pro` |
-| iMessage, SMS or email | `Outbox` plus a `parse<Channel>Event()` in a new package | Twilio, WhatsApp Cloud API, Telegram |
+| iMessage, SMS or email | `Outbox` plus a `parse<Channel>Event()` in a new package; WhatsApp already ships as [`packages/whatsapp`](../packages/whatsapp/README.md), wired into `packages/server` | Twilio, Telegram |
 | The computer | a `ComputerBackend` (any MCP server works) | Browserbase, Kernel, a local Playwright |
 | Apps | any MCP server; map tools to capabilities like `packages/apps` does | Zapier MCP, your own servers |
 | Hosting | any host that runs the container and calls `/chat` | Fly, Railway, a Raspberry Pi |
